@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Premium Store - Products</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <h1>Premium Store</h1>
+    <nav>
+      <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+      <button id="logout">Logout</button>
+    </nav>
+  </header>
+
+  <div class="search-section">
+    <div class="search-container">
+      <div class="search-icon">🔍</div>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search products...">
+    </div>
+
+    <select id="categorySelect" class="category-dropdown">
+      <option value="">All Products</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home">Home & Living</option>
+      <option value="Books">Books</option>
+      <option value="Sports">Sports</option>
+      <option value="Beauty">Beauty</option>
+      <option value="Automotive">Automotive</option>
+    </select>
+  </div>
+
+  <div class="filters">
+    <input type="text" id="categoryFilter" placeholder="Category Filter">
+    <input type="number" id="priceMin" placeholder="Min Price ($)">
+    <input type="number" id="priceMax" placeholder="Max Price ($)">
+    <button id="applyFilters">Apply Filters</button>
+  </div>
+
+  <div id="itemsContainer" class="items-container">
+    <div class="loading">
+      <div class="spinner"></div>
+    </div>
+  </div>
+
+  <div id="notification" class="notification">
+    <div class="notification-content"></div>
+  </div>
+
+  <script>
+    // Enhanced Items Data with Real Product Information
+    const itemsData = [
+      {
+        id: 1,
+        name: "iPhone 15 Pro Max",
+        price: 1199,
+        originalPrice: 1299,
+        category: "Electronics",
+        description: "Latest iPhone with titanium design, advanced camera system, and A17 Pro chip.",
+        image: "https://images.unsplash.com/photo-1696446701796-da61225697cc?w=400",
+        rating: 4.8,
+        reviews: 2847,
+        features: ["5G", "256GB", "Pro Camera", "Titanium"],
+        inStock: true,
+        discount: 8
+      },
+      {
+        id: 2,
+        name: "MacBook Pro M3",
+        price: 2399,
+        category: "Electronics",
+        description: "Powerful laptop with M3 chip, perfect for professionals and creators.",
+        image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=400",
+        rating: 4.9,
+        reviews: 1523,
+        features: ["M3 Chip", "16GB RAM", "512GB SSD", "Liquid Retina"],
+        inStock: true
+      },
+      {
+        id: 3,
+        name: "Sony WH-1000XM5",
+        price: 399,
+        category: "Electronics",
+        description: "Industry-leading noise canceling wireless headphones.",
+        image: "https://images.unsplash.com/photo-1583394838336-acd977736f90?w=400",
+        rating: 4.7,
+        reviews: 3421,
+        features: ["Noise Canceling", "30hr Battery", "Hi-Res Audio", "Touch Control"],
+        inStock: true
+      },
+      {
+        id: 4,
+        name: "Designer Leather Jacket",
+        price: 299,
+        originalPrice: 449,
+        category: "Fashion",
+        description: "Premium genuine leather jacket with modern cut and classic style.",
+        image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?w=400",
+        rating: 4.6,
+        reviews: 892,
+        features: ["Genuine Leather", "Slim Fit", "Multiple Sizes", "Water Resistant"],
+        inStock: true,
+        discount: 33
+      },
+      {
+        id: 5,
+        name: "Luxury Watch Collection",
+        price: 899,
+        category: "Fashion",
+        description: "Swiss-made automatic watch with sapphire crystal and leather strap.",
+        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400",
+        rating: 4.8,
+        reviews: 567,
+        features: ["Swiss Made", "Automatic", "Sapphire Crystal", "Leather Strap"],
+        inStock: false
+      },
+      {
+        id: 6,
+        name: "Gaming Chair Pro",
+        price: 449,
+        category: "Home",
+        description: "Ergonomic gaming chair with lumbar support and premium materials.",
+        image: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=400",
+        rating: 4.5,
+        reviews: 1234,
+        features: ["Ergonomic", "RGB Lighting", "Memory Foam", "Adjustable"],
+        inStock: true
+      },
+      {
+        id: 7,
+        name: "Smart Home Hub",
+        price: 179,
+        category: "Electronics",
+        description: "Control your entire smart home with voice commands and app integration.",
+        image: "https://images.unsplash.com/photo-1558089687-f282ffcbc126?w=400",
+        rating: 4.4,
+        reviews: 2156,
+        features: ["Voice Control", "App Integration", "Zigbee", "WiFi 6"],
+        inStock: true
+      },
+      {
+        id: 8,
+        name: "Bestselling Novel",
+        price: 24,
+        category: "Books",
+        description: "Award-winning fiction novel that topped bestseller lists worldwide.",
+        image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?w=400",
+        rating: 4.3,
+        reviews: 8934,
+        features: ["Hardcover", "Award Winner", "Bestseller", "First Edition"],
+        inStock: true
+      },
+      {
+        id: 9,
+        name: "Professional Tennis Racket",
+        price: 199,
+        category: "Sports",
+        description: "Tournament-grade tennis racket used by professional players.",
+        image: "https://images.unsplash.com/photo-1551698618-1dfe5d97d256?w=400",
+        rating: 4.7,
+        reviews: 445,
+        features: ["Carbon Fiber", "Professional Grade", "Lightweight", "Grip Size 4"],
+        inStock: true
+      },
+      {
+        id: 10,
+        name: "Luxury Skincare Set",
+        price: 129,
+        category: "Beauty",
+        description: "Complete skincare routine with premium organic ingredients.",
+        image: "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?w=400",
+        rating: 4.6,
+        reviews: 1678,
+        features: ["Organic", "Anti-Aging", "Dermatologist Tested", "Cruelty Free"],
+        inStock: true
+      },
+      {
+        id: 11,
+        name: "Car Dashboard Camera",
+        price: 89,
+        originalPrice: 119,
+        category: "Automotive",
+        description: "HD dashboard camera with night vision and GPS tracking.",
+        image: "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=400",
+        rating: 4.4,
+        reviews: 923,
+        features: ["HD Recording", "Night Vision", "GPS", "Loop Recording"],
+        inStock: true,
+        discount: 25
+      },
+      {
+        id: 12,
+        name: "Minimalist Desk Lamp",
+        price: 79,
+        category: "Home",
+        description: "Modern LED desk lamp with adjustable brightness and color temperature.",
+        image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400",
+        rating: 4.5,
+        reviews: 1334,
+        features: ["LED", "Dimmable", "USB Charging", "Touch Control"],
+        inStock: true
+      }
+    ];
+
+    // Global variables
+    let currentCategory = '';
+    let filteredItems = [...itemsData];
+    let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+
+    // DOM elements
+    const itemsContainer = document.getElementById('itemsContainer');
+    const searchInput = document.getElementById('searchInput');
+    const categorySelect = document.getElementById('categorySelect');
+    const cartCount = document.getElementById('cartCount');
+    const notification = document.getElementById('notification');
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+      updateCartCount();
+      displayItems(itemsData);
+      setupEventListeners();
+    });
+
+    function setupEventListeners() {
+      // Search functionality
+      searchInput.addEventListener('input', debounce(handleSearch, 300));
+
+      // Category select
+      categorySelect.addEventListener('change', function() {
+        currentCategory = this.value;
+        filterItems();
+      });
+
+      // Filter buttons
+      document.getElementById('applyFilters').addEventListener('click', applyFilters);
+
+      // Logout
+      document.getElementById('logout').addEventListener('click', function() {
+        localStorage.removeItem('token');
+        window.location.href = 'index.html';
+      });
+    }
+
+    function displayItems(items) {
+      if (items.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🔍</div>
+            <h3>No products found</h3>
+            <p>Try adjusting your search or filter criteria</p>
+          </div>
+        `;
+        return;
+      }
+
+      itemsContainer.innerHTML = items.map(item => `
+        <div class="item fade-in" data-category="${item.category}">
+          ${item.discount ? `<div class="discount-badge">-${item.discount}%</div>` : ''}
+          <div class="stock-badge ${!item.inStock ? 'low-stock' : ''}">${item.inStock ? 'In Stock' : 'Out of Stock'}</div>
+          
+          <div class="item-image">
+            <img src="${item.image}" alt="${item.name}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="placeholder" style="display: none;">📦</div>
+          </div>
+          
+          <div class="item-content">
+            <div class="category">${item.category}</div>
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            
+            <div class="rating">
+              <span class="stars">${'★'.repeat(Math.floor(item.rating))}${'☆'.repeat(5 - Math.floor(item.rating))}</span>
+              <span class="rating-text">${item.rating} (${item.reviews.toLocaleString()} reviews)</span>
+            </div>
+            
+            <div class="features">
+              ${item.features.map(feature => `<span class="feature-tag">${feature}</span>`).join('')}
+            </div>
+            
+            <div class="price">
+              ${item.originalPrice ? `<span class="original-price">$${item.originalPrice}</span>` : ''}
+              $${item.price}
+            </div>
+            
+            <button onclick="addToCart(${item.id})" ${!item.inStock ? 'disabled style="opacity: 0.5; cursor: not-allowed;"' : ''}>
+              ${item.inStock ? 'Add to Cart' : 'Out of Stock'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function handleSearch() {
+      const searchTerm = searchInput.value.toLowerCase().trim();
+      filterItems(searchTerm);
+    }
+
+    function filterItems(searchTerm = '') {
+      filteredItems = itemsData.filter(item => {
+        const matchesCategory = !currentCategory || item.category === currentCategory;
+        const matchesSearch = !searchTerm || 
+          item.name.toLowerCase().includes(searchTerm) ||
+          item.description.toLowerCase().includes(searchTerm) ||
+          item.features.some(feature => feature.toLowerCase().includes(searchTerm));
+        
+        return matchesCategory && matchesSearch;
+      });
+
+      displayItems(filteredItems);
+    }
+
+    function applyFilters() {
+      const categoryFilter = document.getElementById('categoryFilter').value.toLowerCase();
+      const priceMin = parseFloat(document.getElementById('priceMin').value) || 0;
+      const priceMax = parseFloat(document.getElementById('priceMax').value) || Infinity;
+
+      filteredItems = itemsData.filter(item => {
+        const matchesCategory = !categoryFilter || item.category.toLowerCase().includes(categoryFilter);
+        const matchesPrice = item.price >= priceMin && item.price <= priceMax;
+        
+        return matchesCategory && matchesPrice;
+      });
+
+      displayItems(filteredItems);
+      showNotification('Filters applied successfully!', 'success');
+    }
+
+    function addToCart(itemId) {
+      const item = itemsData.find(i => i.id === itemId);
+      if (!item || !item.inStock) return;
+
+      const existingItem = cart.find(cartItem => cartItem.id === itemId);
+      
+      if (existingItem) {
+        existingItem.quantity += 1;
+        existingItem.total = existingItem.quantity * existingItem.price;
+      } else {
+        cart.push({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          image: item.image,
+          quantity: 1,
+          total: item.price
+        });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      showNotification(`${item.name} added to cart!`, 'success');
+    }
+
+    function updateCartCount() {
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      cartCount.textContent = totalItems;
+    }
+
+    function showNotification(message, type = 'success') {
+      const content = notification.querySelector('.notification-content');
+      content.textContent = message;
+      notification.className = `notification ${type} show`;
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 3000);
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // Add CSS for utility classes
+    const style = document.createElement('style');
+    style.textContent = `
+      .fade-in {
+        animation: fadeIn 0.6s ease-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+</body>
+</html>
